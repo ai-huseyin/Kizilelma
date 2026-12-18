@@ -1,0 +1,1 @@
+"""KronoHarita backend application package."""
