@@ -88,7 +88,7 @@ Tüm tablolarda `created_at` (`TIMESTAMPTZ DEFAULT now()`) ve uygun olanlarda `u
 
 - [x] **Faz 01:** [FAZ_01_PROJE_ISKELETI_DOCKER_VE_GUVENLIK_TEMELI.md](FAZ_01_PROJE_ISKELETI_DOCKER_VE_GUVENLIK_TEMELI.md) — Monorepo, Docker, FastAPI/Vite iskeleti, CI, `.gitignore`
 - [x] **Faz 02:** [FAZ_02_VERITABANI_POSTGIS_11_CEKIRDEK_VE_GENISLETME.md](FAZ_02_VERITABANI_POSTGIS_11_CEKIRDEK_VE_GENISLETME.md) — 18 tablo ORM, Alembic migration, GIST/B-Tree/pg_trgm
-- [ ] **Faz 03:** [FAZ_03_TARIHSEL_SEED_1200_1700_VE_GIS_DOGRULAMA.md](FAZ_03_TARIHSEL_SEED_1200_1700_VE_GIS_DOGRULAMA.md) — 1200–1700 devlet, sınır, hükümdar, olay, rota, soru seed
+- [x] **Faz 03:** [FAZ_03_TARIHSEL_SEED_1200_1700_VE_GIS_DOGRULAMA.md](FAZ_03_TARIHSEL_SEED_1200_1700_VE_GIS_DOGRULAMA.md) — 1200–1700 devlet, sınır, hükümdar, olay, rota, soru seed
 - [ ] **Faz 04:** [FAZ_04_KIMLIK_DOGRULAMA_JWT_VE_4_ROLLU_RBAC.md](FAZ_04_KIMLIK_DOGRULAMA_JWT_VE_4_ROLLU_RBAC.md) — Argon2id, JWT + rotating refresh, 4 rol RBAC, rate limit
 - [ ] **Faz 05:** [FAZ_05_MEKANSAL_HARITA_KIYASLAMA_VE_ARAMA_API.md](FAZ_05_MEKANSAL_HARITA_KIYASLAMA_VE_ARAMA_API.md) — Zoom duyarlı GeoJSON, ETag, kıyaslama, pg_trgm arama
 - [ ] **Faz 06:** [FAZ_06_NEDEN_SONUC_STORYMAPS_VE_CALISMA_DEFTERI_API.md](FAZ_06_NEDEN_SONUC_STORYMAPS_VE_CALISMA_DEFTERI_API.md) — Neden-sonuç grafı, StoryMaps ve Çalışma Defteri CRUD

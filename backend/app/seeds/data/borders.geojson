@@ -1,0 +1,539 @@
+{
+  "type": "FeatureCollection",
+  "name": "kronoharita_borders_1200_1700",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "anadolu-selcuklu",
+        "valid_from_year": 1200,
+        "valid_to_year": 1243,
+        "source_note": "1200-1243 Anadolu Selçuklu zirve dönemi (Konya-Antalya-Sinop-Sivas)"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [29.8, 36.7],
+              [34.5, 36.4],
+              [38.5, 37.5],
+              [40.2, 39.8],
+              [37.2, 41.2],
+              [35.1, 42.0],
+              [31.8, 41.3],
+              [29.6, 39.2],
+              [29.8, 36.7]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "anadolu-selcuklu",
+        "valid_from_year": 1244,
+        "valid_to_year": 1299,
+        "source_note": "1243 Kösedağ sonrası daralan Selçuklu merkez sahası"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [30.5, 37.0],
+              [34.0, 37.1],
+              [36.5, 38.6],
+              [35.5, 40.2],
+              [32.0, 40.2],
+              [30.4, 38.6],
+              [30.5, 37.0]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "bizans-imparatorlugu",
+        "valid_from_year": 1200,
+        "valid_to_year": 1243,
+        "source_note": "1200-1243 İznik-Marmara ve Batı Anadolu Bizans sahası"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [26.2, 38.2],
+              [29.5, 38.5],
+              [29.9, 41.1],
+              [27.2, 41.4],
+              [26.2, 39.8],
+              [26.2, 38.2]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "bizans-imparatorlugu",
+        "valid_from_year": 1244,
+        "valid_to_year": 1299,
+        "source_note": "1261 Konstantinopolis restorasyonu sonrası Trakya, Makedonya ve Bithynia"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [22.5, 39.5],
+              [26.5, 40.1],
+              [29.6, 40.2],
+              [29.2, 41.4],
+              [26.8, 42.1],
+              [22.9, 41.5],
+              [22.5, 39.5]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "bizans-imparatorlugu",
+        "valid_from_year": 1300,
+        "valid_to_year": 1402,
+        "source_note": "14. yüzyıl Trakya ve Mora Bizans toprakları"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [26.8, 40.6],
+              [29.2, 40.9],
+              [29.0, 41.5],
+              [27.1, 41.6],
+              [26.8, 40.6]
+            ]
+          ],
+          [
+            [
+              [21.5, 36.8],
+              [23.2, 36.8],
+              [23.1, 38.0],
+              [21.4, 38.1],
+              [21.5, 36.8]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "bizans-imparatorlugu",
+        "valid_from_year": 1403,
+        "valid_to_year": 1453,
+        "source_note": "1402-1453 Konstantinopolis sur içi ve Mora Despotluğu"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [28.5, 40.9],
+              [29.1, 40.9],
+              [29.1, 41.3],
+              [28.5, 41.3],
+              [28.5, 40.9]
+            ]
+          ],
+          [
+            [
+              [21.7, 36.9],
+              [23.0, 36.9],
+              [22.9, 37.8],
+              [21.7, 37.8],
+              [21.7, 36.9]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "ilhanlilar",
+        "valid_from_year": 1244,
+        "valid_to_year": 1335,
+        "source_note": "İlhanlıların Doğu Anadolu, Azerbaycan ve İran hakimiyet alanı"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [37.2, 36.5],
+              [48.5, 32.0],
+              [54.0, 36.5],
+              [48.0, 40.5],
+              [40.0, 40.6],
+              [36.8, 39.2],
+              [37.2, 36.5]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "memluk-sultanligi",
+        "valid_from_year": 1250,
+        "valid_to_year": 1453,
+        "source_note": "Memlük Sultanlığı Mısır, Suriye ve Hicaz hattı"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [28.5, 24.5],
+              [35.2, 24.5],
+              [39.8, 21.0],
+              [40.5, 25.0],
+              [37.8, 36.6],
+              [34.8, 36.2],
+              [32.5, 31.3],
+              [28.5, 31.0],
+              [28.5, 24.5]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "memluk-sultanligi",
+        "valid_from_year": 1454,
+        "valid_to_year": 1517,
+        "source_note": "1516-1517 Osmanlı fethi öncesi Memlük toprakları"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [28.5, 24.5],
+              [35.2, 24.5],
+              [40.2, 21.0],
+              [38.2, 36.4],
+              [35.0, 36.0],
+              [32.5, 31.3],
+              [28.5, 31.0],
+              [28.5, 24.5]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "osmanli-imparatorlugu",
+        "valid_from_year": 1299,
+        "valid_to_year": 1402,
+        "source_note": "1299-1402 Beylikten Balkanlar ve Orta Anadolu'ya genişleme"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [21.5, 39.2],
+              [27.5, 38.4],
+              [33.8, 38.6],
+              [36.5, 40.5],
+              [33.0, 41.8],
+              [27.5, 43.2],
+              [22.2, 43.6],
+              [21.5, 39.2]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "osmanli-imparatorlugu",
+        "valid_from_year": 1403,
+        "valid_to_year": 1453,
+        "source_note": "1402 Fetret sonrası toparlanma ve 1453 fethi öncesi Rumeli-Anadolu"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [20.2, 39.0],
+              [28.0, 38.2],
+              [34.5, 38.5],
+              [36.0, 41.0],
+              [32.0, 41.7],
+              [26.5, 43.5],
+              [21.0, 43.8],
+              [20.2, 39.0]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "osmanli-imparatorlugu",
+        "valid_from_year": 1454,
+        "valid_to_year": 1517,
+        "source_note": "1453 İstanbul fethi sonrası Balkanlar, Anadolu ve Kırım nüfuzu"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [18.5, 37.5],
+              [28.0, 36.6],
+              [37.5, 37.0],
+              [41.5, 40.5],
+              [36.5, 42.0],
+              [29.5, 44.5],
+              [21.5, 44.8],
+              [18.5, 42.5],
+              [18.5, 37.5]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "osmanli-imparatorlugu",
+        "valid_from_year": 1518,
+        "valid_to_year": 1566,
+        "source_note": "1517-1566 Yavuz ve Kanuni dönemi: Mısır, Suriye, Irak, Macaristan ve Cezayir"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [16.5, 31.0],
+              [29.0, 24.5],
+              [39.5, 21.5],
+              [46.5, 30.5],
+              [44.0, 40.5],
+              [36.5, 45.2],
+              [24.5, 47.8],
+              [17.5, 47.5],
+              [16.5, 42.5],
+              [16.5, 31.0]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "osmanli-imparatorlugu",
+        "valid_from_year": 1567,
+        "valid_to_year": 1683,
+        "source_note": "1566-1683 Kıbrıs, Kafkasya, Bağdat ve II. Viyana öncesi en geniş sınırlar"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [15.0, 31.0],
+              [29.0, 24.0],
+              [40.0, 20.5],
+              [47.5, 30.5],
+              [45.5, 41.8],
+              [37.0, 46.5],
+              [25.5, 48.5],
+              [16.8, 48.0],
+              [15.0, 42.5],
+              [15.0, 31.0]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "osmanli-imparatorlugu",
+        "valid_from_year": 1684,
+        "valid_to_year": 1700,
+        "source_note": "1683-1700 II. Viyana sonrası ve 1699 Karlofça Antlaşması sınırları"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [16.0, 31.0],
+              [29.0, 24.0],
+              [40.0, 20.5],
+              [46.5, 30.5],
+              [44.0, 41.0],
+              [35.5, 45.2],
+              [26.5, 46.0],
+              [20.2, 45.0],
+              [17.5, 43.0],
+              [16.0, 31.0]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "safevi-devleti",
+        "valid_from_year": 1501,
+        "valid_to_year": 1700,
+        "source_note": "Safevi Devleti Tebriz-Kazvin-İsfahan ekseni"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [44.5, 29.0],
+              [57.0, 27.5],
+              [60.5, 36.5],
+              [52.5, 39.8],
+              [45.5, 40.5],
+              [44.5, 34.5],
+              [44.5, 29.0]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "venedik-cumhuriyeti",
+        "valid_from_year": 1200,
+        "valid_to_year": 1700,
+        "source_note": "Venedik, Dalmaçya kıyıları ve Doğu Akdeniz deniz üsleri"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [11.8, 44.8],
+              [14.2, 44.8],
+              [14.0, 46.1],
+              [11.9, 46.0],
+              [11.8, 44.8]
+            ]
+          ],
+          [
+            [
+              [23.5, 35.0],
+              [26.2, 35.0],
+              [26.1, 35.6],
+              [23.5, 35.6],
+              [23.5, 35.0]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "macaristan-kralligi",
+        "valid_from_year": 1200,
+        "valid_to_year": 1526,
+        "source_note": "1526 Mohaç öncesi Macaristan Krallığı Tuna ve Karpat havzası"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [16.2, 45.2],
+              [23.8, 45.2],
+              [25.2, 48.2],
+              [18.5, 49.2],
+              [16.1, 47.8],
+              [16.2, 45.2]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "habsburg-monarsisi",
+        "valid_from_year": 1453,
+        "valid_to_year": 1683,
+        "source_note": "1526 sonrası Habsburg Avusturya, Bohemya ve Batı Macaristan"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [11.5, 46.5],
+              [17.5, 46.8],
+              [18.2, 50.2],
+              [12.2, 50.5],
+              [11.5, 46.5]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "state_slug": "habsburg-monarsisi",
+        "valid_from_year": 1684,
+        "valid_to_year": 1700,
+        "source_note": "1699 Karlofça sonrası Macaristan ve Erdel'e genişleyen Habsburg Monarşisi"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [11.5, 46.0],
+              [24.5, 45.5],
+              [25.0, 49.5],
+              [12.2, 50.5],
+              [11.5, 46.0]
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

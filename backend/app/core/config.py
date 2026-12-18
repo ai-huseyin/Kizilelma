@@ -28,6 +28,17 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
 
+    # Demo user seeding (never enabled in production with default weak passwords)
+    seed_demo_users: bool = False
+    seed_admin_email: str = "admin@kronoharita.local"
+    seed_admin_password: str | None = None
+    seed_teacher_email: str = "ogretmen@kronoharita.local"
+    seed_teacher_password: str | None = None
+    seed_student_email: str = "ogrenci@kronoharita.local"
+    seed_student_password: str | None = None
+    seed_visitor_email: str = "ziyaretci@kronoharita.local"
+    seed_visitor_password: str | None = None
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:
