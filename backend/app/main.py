@@ -10,6 +10,8 @@ from app.api.v1.health import router as health_router
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
 from app.core.security_headers import SecurityHeadersMiddleware
+from app.routers.admin import router as admin_router
+from app.routers.admin_entities import router as admin_entities_router
 from app.routers.auth import router as auth_router
 from app.routers.cause_effects import router as cause_effects_router
 from app.routers.map import router as map_router
@@ -50,6 +52,8 @@ def create_app() -> FastAPI:
     application.include_router(notebook_router, prefix="/api/v1")
     application.include_router(quizzes_router, prefix="/api/v1")
     application.include_router(teacher_router, prefix="/api/v1")
+    application.include_router(admin_router, prefix="/api/v1")
+    application.include_router(admin_entities_router, prefix="/api/v1")
     return application
 
 
