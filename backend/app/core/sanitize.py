@@ -1,33 +1,57 @@
-"""Markdown and HTML sanitization utilities for user-facing historical content."""
+"""Markdown and HTML sanitization utilities powered by nh3."""
 
 from __future__ import annotations
 
-import re
+import nh3
 
-_DANGEROUS_BLOCK_RE = re.compile(
-    r"<\s*(script|style|iframe|object|embed|svg|form|noscript)\b[^>]*>.*?<\s*/\s*\1\s*>",
-    re.IGNORECASE | re.DOTALL,
-)
-_DANGEROUS_VOID_RE = re.compile(
-    r"<\s*(script|style|iframe|object|embed|svg|form|meta|link|base)\b[^>]*/?>",
-    re.IGNORECASE,
-)
-_EVENT_HANDLER_RE = re.compile(
-    r"""\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
-    re.IGNORECASE,
-)
-_JS_URI_RE = re.compile(
-    r"""(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2""",
-    re.IGNORECASE,
-)
+_ALLOWED_TAGS: set[str] = {
+    "a",
+    "b",
+    "blockquote",
+    "br",
+    "code",
+    "del",
+    "em",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "hr",
+    "i",
+    "li",
+    "ol",
+    "p",
+    "pre",
+    "s",
+    "strong",
+    "table",
+    "tbody",
+    "td",
+    "th",
+    "thead",
+    "tr",
+    "u",
+    "ul",
+}
+
+_ALLOWED_ATTRIBUTES: dict[str, set[str]] = {
+    "a": {"href", "title"},
+}
+
+_ALLOWED_URL_SCHEMES: set[str] = {"http", "https", "mailto"}
 
 
 def sanitize_markdown(content: str | None) -> str | None:
-    """Strip executable HTML tags, inline event handlers, and javascript: URIs."""
+    """Sanitize Markdown/HTML content with nh3 to strip XSS vectors safely."""
     if content is None:
         return None
-    cleaned = _DANGEROUS_BLOCK_RE.sub("", content)
-    cleaned = _DANGEROUS_VOID_RE.sub("", cleaned)
-    cleaned = _EVENT_HANDLER_RE.sub("", cleaned)
-    cleaned = _JS_URI_RE.sub(r'\1=\2#\2', cleaned)
+    cleaned = nh3.clean(
+        content,
+        tags=_ALLOWED_TAGS,
+        attributes=_ALLOWED_ATTRIBUTES,
+        url_schemes=_ALLOWED_URL_SCHEMES,
+        strip_comments=True,
+    )
     return cleaned.strip()
