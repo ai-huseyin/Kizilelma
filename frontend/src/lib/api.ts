@@ -1,0 +1,262 @@
+import { authStorage } from "../platform/authStorage";
+import { useAuthStore } from "../stores/authStore";
+import { useThemeStore } from "../stores/themeStore";
+import type {
+  AuthTokenResponse,
+  LoginPayload,
+  RegisterPayload,
+  SearchResponse,
+  UserPublic,
+  UserUpdatePayload,
+} from "../types/api";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "/api/v1";
+
+export class ApiError extends Error {
+  public readonly status: number;
+  public readonly detail: unknown;
+
+  public constructor(message: string, status: number, detail?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.detail = detail;
+  }
+}
+
+interface ApiRequestOptions extends Omit<RequestInit, "body"> {
+  body?: unknown;
+  skipAuthRefresh?: boolean;
+}
+
+let activeRefreshPromise: Promise<string | null> | null = null;
+
+function extractErrorMessage(payload: unknown, fallback: string): string {
+  if (typeof payload === "object" && payload !== null && "detail" in payload) {
+    const detail = (payload as { detail: unknown }).detail;
+    if (typeof detail === "string" && detail.trim().length > 0) {
+      return detail;
+    }
+    if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0];
+      if (typeof first === "object" && first !== null && "msg" in first) {
+        const msg = (first as { msg: unknown }).msg;
+        if (typeof msg === "string") return msg;
+      }
+    }
+  }
+  return fallback;
+}
+
+async function parseJsonSafely(response: Response): Promise<unknown> {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) {
+    return null;
+  }
+  try {
+    return (await response.json()) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function buildHeaders(customHeaders?: HeadersInit, accessToken?: string | null): Headers {
+  const headers = new Headers(customHeaders);
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json");
+  }
+  if (authStorage.isMobile) {
+    headers.set("X-Client-Platform", "mobile");
+  }
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+  return headers;
+}
+
+/**
+ * Single-flight refresh queue: concurrent 401 responses await the same /auth/refresh request
+ * to prevent duplicate refresh rotation and false reuse detection.
+ */
+export async function refreshAccessToken(): Promise<string | null> {
+  if (activeRefreshPromise) {
+    return activeRefreshPromise;
+  }
+
+  activeRefreshPromise = (async () => {
+    try {
+      const mobileRefresh = await authStorage.getRefreshToken();
+      if (authStorage.isMobile && !mobileRefresh) {
+        useAuthStore.getState().clearSession();
+        return null;
+      }
+
+      const headers = buildHeaders();
+      let requestBody: string | undefined;
+      if (authStorage.isMobile && mobileRefresh) {
+        headers.set("Content-Type", "application/json");
+        requestBody = JSON.stringify({ refresh_token: mobileRefresh });
+      }
+
+      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: "POST",
+        headers,
+        body: requestBody,
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        await authStorage.clearRefreshToken();
+        useAuthStore.getState().clearSession();
+        return null;
+      }
+
+      const data = (await response.json()) as AuthTokenResponse;
+      if (authStorage.isMobile && data.refresh_token) {
+        await authStorage.setRefreshToken(data.refresh_token);
+      }
+      useAuthStore.getState().setSession(data.access_token, data.user);
+      return data.access_token;
+    } catch {
+      useAuthStore.getState().clearSession();
+      return null;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  const { body, headers: customHeaders, skipAuthRefresh = false, ...rest } = options;
+
+  const execute = async (token: string | null): Promise<Response> => {
+    const headers = buildHeaders(customHeaders, token);
+    let serializedBody: BodyInit | undefined;
+
+    if (body !== undefined) {
+      if (body instanceof FormData) {
+        serializedBody = body;
+      } else {
+        headers.set("Content-Type", "application/json");
+        serializedBody = JSON.stringify(body);
+      }
+    }
+
+    return fetch(`${API_BASE_URL}${path}`, {
+      ...rest,
+      headers,
+      body: serializedBody,
+      credentials: "include",
+    });
+  };
+
+  const initialToken = useAuthStore.getState().accessToken;
+  let response = await execute(initialToken);
+
+  const isAuthEndpoint =
+    path.startsWith("/auth/login") ||
+    path.startsWith("/auth/register") ||
+    path.startsWith("/auth/refresh");
+
+  if (response.status === 401 && !skipAuthRefresh && !isAuthEndpoint) {
+    const refreshedToken = await refreshAccessToken();
+    if (refreshedToken) {
+      response = await execute(refreshedToken);
+    }
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const parsed = await parseJsonSafely(response);
+
+  if (!response.ok) {
+    const fallbackMessage =
+      response.status === 401
+        ? "Oturumunuzun süresi dolmuş. Lütfen tekrar giriş yapın."
+        : response.status === 403
+          ? "Bu işlem için yetkiniz bulunmuyor."
+          : response.status === 429
+            ? "Çok fazla istek gönderdiniz. Lütfen kısa süre sonra tekrar deneyin."
+            : "İstek işlenirken bir sunucu hatası oluştu.";
+    throw new ApiError(extractErrorMessage(parsed, fallbackMessage), response.status, parsed);
+  }
+
+  return parsed as T;
+}
+
+export const authApi = {
+  async login(payload: LoginPayload): Promise<AuthTokenResponse> {
+    const data = await apiRequest<AuthTokenResponse>("/auth/login", {
+      method: "POST",
+      body: payload,
+      skipAuthRefresh: true,
+    });
+    if (authStorage.isMobile && data.refresh_token) {
+      await authStorage.setRefreshToken(data.refresh_token);
+    }
+    useAuthStore.getState().setSession(data.access_token, data.user);
+    useThemeStore.getState().setTheme(data.user.preferred_theme);
+    return data;
+  },
+
+  async register(payload: RegisterPayload): Promise<AuthTokenResponse> {
+    const data = await apiRequest<AuthTokenResponse>("/auth/register", {
+      method: "POST",
+      body: payload,
+      skipAuthRefresh: true,
+    });
+    if (authStorage.isMobile && data.refresh_token) {
+      await authStorage.setRefreshToken(data.refresh_token);
+    }
+    useAuthStore.getState().setSession(data.access_token, data.user);
+    useThemeStore.getState().setTheme(data.user.preferred_theme);
+    return data;
+  },
+
+  async logout(): Promise<void> {
+    try {
+      const mobileRefresh = await authStorage.getRefreshToken();
+      await apiRequest<{ message: string }>("/auth/logout", {
+        method: "POST",
+        body: authStorage.isMobile && mobileRefresh ? { refresh_token: mobileRefresh } : undefined,
+        skipAuthRefresh: true,
+      });
+    } finally {
+      await authStorage.clearRefreshToken();
+      useAuthStore.getState().clearSession();
+    }
+  },
+
+  async getMe(): Promise<UserPublic> {
+    return apiRequest<UserPublic>("/auth/me", { method: "GET" });
+  },
+
+  async updateMe(payload: UserUpdatePayload): Promise<UserPublic> {
+    const user = await apiRequest<UserPublic>("/auth/me", {
+      method: "PATCH",
+      body: payload,
+    });
+    useAuthStore.getState().setUser(user);
+    return user;
+  },
+};
+
+export const searchApi = {
+  async search(query: string, limit = 15, signal?: AbortSignal): Promise<SearchResponse> {
+    const params = new URLSearchParams({
+      q: query.trim(),
+      limit: String(limit),
+    });
+    return apiRequest<SearchResponse>(`/search?${params.toString()}`, {
+      method: "GET",
+      signal,
+    });
+  },
+};

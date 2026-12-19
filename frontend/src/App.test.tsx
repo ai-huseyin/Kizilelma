@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { App } from "./App";
 
 describe("App", () => {
-  it("renders KronoHarita title", () => {
+  it("renders KronoHarita atlas heading via lazy route", async () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: "KronoHarita" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /KronoHarita/i }),
+    ).toBeInTheDocument();
   });
 });
