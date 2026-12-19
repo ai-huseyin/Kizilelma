@@ -92,7 +92,7 @@ Tüm tablolarda `created_at` (`TIMESTAMPTZ DEFAULT now()`) ve uygun olanlarda `u
 - [x] **Faz 04:** [FAZ_04_KIMLIK_DOGRULAMA_JWT_VE_4_ROLLU_RBAC.md](FAZ_04_KIMLIK_DOGRULAMA_JWT_VE_4_ROLLU_RBAC.md) — Argon2id, JWT + rotating refresh, 4 rol RBAC, rate limit
 - [x] **Faz 05:** [FAZ_05_MEKANSAL_HARITA_KIYASLAMA_VE_ARAMA_API.md](FAZ_05_MEKANSAL_HARITA_KIYASLAMA_VE_ARAMA_API.md) — Zoom duyarlı GeoJSON, ETag, kıyaslama, pg_trgm arama
 - [x] **Faz 06:** [FAZ_06_NEDEN_SONUC_STORYMAPS_VE_CALISMA_DEFTERI_API.md](FAZ_06_NEDEN_SONUC_STORYMAPS_VE_CALISMA_DEFTERI_API.md) — Neden-sonuç grafı, StoryMaps ve Çalışma Defteri CRUD
-- [ ] **Faz 07:** [FAZ_07_COKLU_QUIZ_ADAPTIF_ANALIZ_VE_OGRETMEN_SINIF_API.md](FAZ_07_COKLU_QUIZ_ADAPTIF_ANALIZ_VE_OGRETMEN_SINIF_API.md) — 4 tipli quiz motoru, adaptif analiz, öğretmen ödev & CSV
+- [x] **Faz 07:** [FAZ_07_COKLU_QUIZ_ADAPTIF_ANALIZ_VE_OGRETMEN_SINIF_API.md](FAZ_07_COKLU_QUIZ_ADAPTIF_ANALIZ_VE_OGRETMEN_SINIF_API.md) — 4 tipli quiz motoru, adaptif analiz, öğretmen ödev & CSV
 - [ ] **Faz 08:** [FAZ_08_ADMIN_GIS_STUDYO_ONAY_KUYRUGU_VE_AUDIT_API.md](FAZ_08_ADMIN_GIS_STUDYO_ONAY_KUYRUGU_VE_AUDIT_API.md) — Onay kuyruğu, GeoJSON doğrulama stüdyosu, `audit_logs`
 - [ ] **Faz 09:** [FAZ_09_ARSIV_KARTOGRAFYASI_TASARIM_SISTEMI_VE_KABUK_UI.md](FAZ_09_ARSIV_KARTOGRAFYASI_TASARIM_SISTEMI_VE_KABUK_UI.md) — Tasarım tokenları, tema, tipografi, responsive + mobil kabuk
 - [ ] **Faz 10:** [FAZ_10_ANA_HARITA_ZAMAN_CIZELGESI_KIYASLAMA_VE_PANEL_UI.md](FAZ_10_ANA_HARITA_ZAMAN_CIZELGESI_KIYASLAMA_VE_PANEL_UI.md) — Leaflet Canvas, zaman çizelgesi, kıyaslama perdesi, drawer/sheet

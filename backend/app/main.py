@@ -14,7 +14,9 @@ from app.routers.auth import router as auth_router
 from app.routers.cause_effects import router as cause_effects_router
 from app.routers.map import router as map_router
 from app.routers.notebook import router as notebook_router
+from app.routers.quizzes import router as quizzes_router
 from app.routers.story_maps import router as story_maps_router
+from app.routers.teacher import router as teacher_router
 
 
 def create_app() -> FastAPI:
@@ -46,6 +48,8 @@ def create_app() -> FastAPI:
     application.include_router(cause_effects_router, prefix="/api/v1")
     application.include_router(story_maps_router, prefix="/api/v1")
     application.include_router(notebook_router, prefix="/api/v1")
+    application.include_router(quizzes_router, prefix="/api/v1")
+    application.include_router(teacher_router, prefix="/api/v1")
     return application
 
 
