@@ -3,9 +3,16 @@ import { useAuthStore } from "../stores/authStore";
 import { useThemeStore } from "../stores/themeStore";
 import type {
   AuthTokenResponse,
+  EventDetailResponse,
   LoginPayload,
+  MapCompareResponse,
+  MapGeoJSONFeatureCollection,
+  NotebookCreatePayload,
+  NotebookItemResponse,
   RegisterPayload,
   SearchResponse,
+  StateDetailResponse,
+  TimelineMarkersResponse,
   UserPublic,
   UserUpdatePayload,
 } from "../types/api";
@@ -257,6 +264,91 @@ export const searchApi = {
     return apiRequest<SearchResponse>(`/search?${params.toString()}`, {
       method: "GET",
       signal,
+    });
+  },
+};
+
+export interface MapSnapshotQuery {
+  year: number;
+  zoom?: number;
+  bbox?: string;
+  includeRoutes?: boolean;
+  window?: number;
+}
+
+export const mapApi = {
+  async getSnapshot(
+    query: MapSnapshotQuery,
+    signal?: AbortSignal,
+  ): Promise<MapGeoJSONFeatureCollection> {
+    const params = new URLSearchParams({
+      year: String(query.year),
+      zoom: String(query.zoom ?? 5),
+      include_routes: String(query.includeRoutes ?? true),
+      window: String(query.window ?? 10),
+    });
+    if (query.bbox) {
+      params.set("bbox", query.bbox);
+    }
+    return apiRequest<MapGeoJSONFeatureCollection>(`/map/snapshot?${params.toString()}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async compareYears(
+    yearA: number,
+    yearB: number,
+    zoom = 5,
+    signal?: AbortSignal,
+  ): Promise<MapCompareResponse> {
+    const params = new URLSearchParams({
+      year_a: String(yearA),
+      year_b: String(yearB),
+      zoom: String(zoom),
+    });
+    return apiRequest<MapCompareResponse>(`/map/compare?${params.toString()}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async getStateDetail(
+    identifier: string,
+    year?: number,
+    signal?: AbortSignal,
+  ): Promise<StateDetailResponse> {
+    const params = new URLSearchParams();
+    if (year !== undefined) {
+      params.set("year", String(year));
+    }
+    const qs = params.toString();
+    return apiRequest<StateDetailResponse>(
+      `/states/${encodeURIComponent(identifier)}${qs ? `?${qs}` : ""}`,
+      { method: "GET", signal },
+    );
+  },
+
+  async getEventDetail(identifier: string, signal?: AbortSignal): Promise<EventDetailResponse> {
+    return apiRequest<EventDetailResponse>(`/events/${encodeURIComponent(identifier)}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async getTimelineMarkers(signal?: AbortSignal): Promise<TimelineMarkersResponse> {
+    return apiRequest<TimelineMarkersResponse>("/timeline/markers", {
+      method: "GET",
+      signal,
+    });
+  },
+};
+
+export const notebookApi = {
+  async createItem(payload: NotebookCreatePayload): Promise<NotebookItemResponse> {
+    return apiRequest<NotebookItemResponse>("/notebook", {
+      method: "POST",
+      body: payload,
     });
   },
 };

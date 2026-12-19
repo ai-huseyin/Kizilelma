@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Bookmark,
@@ -71,7 +71,9 @@ const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
 
 export function AppShell({ children }: AppShellProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const isMapFullBleed = location.pathname === "/";
 
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
@@ -245,7 +247,12 @@ export function AppShell({ children }: AppShellProps) {
       {/* Ana İçerik */}
       <main
         id="main-content"
-        className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 pl-safe pr-safe md:pb-8"
+        className={cn(
+          "flex-1",
+          isMapFullBleed
+            ? "relative flex flex-col overflow-hidden pb-14 md:pb-0"
+            : "mx-auto w-full max-w-7xl px-4 py-6 pb-24 pl-safe pr-safe md:pb-8",
+        )}
       >
         {children}
       </main>
