@@ -3,15 +3,22 @@ import { useAuthStore } from "../stores/authStore";
 import { useThemeStore } from "../stores/themeStore";
 import type {
   AuthTokenResponse,
+  CauseEffectChainResponse,
+  CauseEffectGraphResponse,
   EventDetailResponse,
   LoginPayload,
   MapCompareResponse,
   MapGeoJSONFeatureCollection,
   NotebookCreatePayload,
   NotebookItemResponse,
+  NotebookListResponse,
+  NotebookTargetType,
+  NotebookUpdatePayload,
   RegisterPayload,
   SearchResponse,
   StateDetailResponse,
+  StoryMapDetailResponse,
+  StoryMapListResponse,
   TimelineMarkersResponse,
   UserPublic,
   UserUpdatePayload,
@@ -344,11 +351,97 @@ export const mapApi = {
   },
 };
 
+export interface CauseEffectGraphQuery {
+  yearFrom?: number;
+  yearTo?: number;
+  stateId?: string;
+  eventType?: string;
+  relationType?: string;
+}
+
+export const causeEffectsApi = {
+  async getGraph(
+    query: CauseEffectGraphQuery = {},
+    signal?: AbortSignal,
+  ): Promise<CauseEffectGraphResponse> {
+    const params = new URLSearchParams();
+    if (query.yearFrom !== undefined) params.set("year_from", String(query.yearFrom));
+    if (query.yearTo !== undefined) params.set("year_to", String(query.yearTo));
+    if (query.stateId) params.set("state_id", query.stateId);
+    if (query.eventType) params.set("event_type", query.eventType);
+    if (query.relationType) params.set("relation_type", query.relationType);
+    const qs = params.toString();
+    return apiRequest<CauseEffectGraphResponse>(`/cause-effects${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async getChain(
+    eventId: string,
+    depth = 2,
+    signal?: AbortSignal,
+  ): Promise<CauseEffectChainResponse> {
+    const params = new URLSearchParams({ depth: String(depth) });
+    return apiRequest<CauseEffectChainResponse>(
+      `/cause-effects/chain/${encodeURIComponent(eventId)}?${params.toString()}`,
+      { method: "GET", signal },
+    );
+  },
+};
+
+export const storyMapsApi = {
+  async list(signal?: AbortSignal): Promise<StoryMapListResponse> {
+    return apiRequest<StoryMapListResponse>("/story-maps", {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async getBySlug(slug: string, signal?: AbortSignal): Promise<StoryMapDetailResponse> {
+    return apiRequest<StoryMapDetailResponse>(`/story-maps/${encodeURIComponent(slug)}`, {
+      method: "GET",
+      signal,
+    });
+  },
+};
+
 export const notebookApi = {
+  async listItems(
+    targetType?: NotebookTargetType,
+    signal?: AbortSignal,
+  ): Promise<NotebookListResponse> {
+    const params = new URLSearchParams();
+    if (targetType) {
+      params.set("target_type", targetType);
+    }
+    const qs = params.toString();
+    return apiRequest<NotebookListResponse>(`/notebook${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
   async createItem(payload: NotebookCreatePayload): Promise<NotebookItemResponse> {
     return apiRequest<NotebookItemResponse>("/notebook", {
       method: "POST",
       body: payload,
+    });
+  },
+
+  async updateItem(
+    noteId: string,
+    payload: NotebookUpdatePayload,
+  ): Promise<NotebookItemResponse> {
+    return apiRequest<NotebookItemResponse>(`/notebook/${encodeURIComponent(noteId)}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async deleteItem(noteId: string): Promise<void> {
+    await apiRequest<void>(`/notebook/${encodeURIComponent(noteId)}`, {
+      method: "DELETE",
     });
   },
 };

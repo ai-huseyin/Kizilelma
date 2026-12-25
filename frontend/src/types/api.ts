@@ -269,3 +269,101 @@ export interface NotebookItemResponse {
   created_at: string;
   updated_at: string;
 }
+
+export interface NotebookUpdatePayload {
+  title?: string;
+  note_md?: string | null;
+  target_year?: number | null;
+}
+
+export interface NotebookListResponse {
+  items: NotebookItemResponse[];
+  total: number;
+}
+
+export type CauseEffectChainDirection = "root" | "cause" | "effect";
+
+export interface CauseEffectNode {
+  id: string;
+  title: string;
+  slug: string;
+  event_year: number;
+  event_date_label: string | null;
+  event_type: string;
+  summary: string;
+  importance_level: number;
+  state_ids: string[];
+}
+
+export interface CauseEffectEdge {
+  id: string;
+  cause_event_id: string;
+  effect_event_id: string;
+  relation_type: string;
+  explanation: string;
+  strength: number;
+}
+
+export interface CauseEffectGraphResponse {
+  nodes: CauseEffectNode[];
+  edges: CauseEffectEdge[];
+  total_nodes: number;
+  total_edges: number;
+}
+
+export interface CauseEffectChainNode extends CauseEffectNode {
+  depth: number;
+  direction: CauseEffectChainDirection;
+}
+
+export interface CauseEffectChainResponse {
+  root_event_id: string;
+  max_depth: number;
+  nodes: CauseEffectChainNode[];
+  edges: CauseEffectEdge[];
+  total_nodes: number;
+  total_edges: number;
+}
+
+export interface StoryCameraBBox {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
+
+export interface StoryStepResponse {
+  id: string;
+  step_order: number;
+  target_year: number;
+  title: string;
+  narration_md: string;
+  focus_state_id: string | null;
+  focus_event_id: string | null;
+  camera_bbox_json: StoryCameraBBox | null;
+}
+
+export interface StoryMapSummaryResponse {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string | null;
+  era_label: string | null;
+  estimated_minutes: number;
+  step_count: number;
+}
+
+export interface StoryMapListResponse {
+  items: StoryMapSummaryResponse[];
+  total: number;
+}
+
+export interface StoryMapDetailResponse {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string | null;
+  era_label: string | null;
+  estimated_minutes: number;
+  steps: StoryStepResponse[];
+}

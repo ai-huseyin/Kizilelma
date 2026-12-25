@@ -9,6 +9,9 @@ import { queryClient } from "./lib/queryClient";
 const AtlasPage = lazy(() => import("./pages/AtlasPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const CauseEffectPage = lazy(() => import("./features/cause-effect/CauseEffectPage"));
+const StoryMapsPage = lazy(() => import("./features/storymaps/StoryMapsPage"));
+const NotebookPage = lazy(() => import("./features/notebook/NotebookPage"));
 const ModulePlaceholderPage = lazy(() => import("./pages/ModulePlaceholderPage"));
 
 function PageFallback() {
@@ -29,26 +32,8 @@ export function AppRoutes() {
             <Route path="/" element={<AtlasPage />} />
             <Route path="/giris" element={<LoginPage />} />
             <Route path="/kayit" element={<RegisterPage />} />
-            <Route
-              path="/neden-sonuc"
-              element={
-                <ModulePlaceholderPage
-                  sectionLabel="Bağlam Modülü"
-                  title="Neden–Sonuç Matrisi"
-                  description="Tarihsel olaylar arası doğrudan ve yapısal bağlantılar bir sonraki fazda bu ekranda görselleştirilecektir."
-                />
-              }
-            />
-            <Route
-              path="/storymaps/*"
-              element={
-                <ModulePlaceholderPage
-                  sectionLabel="Anlatı Modülü"
-                  title="StoryMaps Oynatıcı"
-                  description="Adım adım harita odaklamalı tarihsel anlatılar bu ekranda sunulacaktır."
-                />
-              }
-            />
+            <Route path="/neden-sonuc" element={<CauseEffectPage />} />
+            <Route path="/storymaps/*" element={<StoryMapsPage />} />
             <Route
               path="/quiz"
               element={
@@ -63,11 +48,7 @@ export function AppRoutes() {
               path="/defter"
               element={
                 <RoleGuard allowedRoles={["registered", "teacher", "admin"]}>
-                  <ModulePlaceholderPage
-                    sectionLabel="Kişisel Arşiv"
-                    title="Çalışma Defteri"
-                    description="Kaydettiğiniz devlet, olay, yıl ve StoryMap notlarınız burada listelenecektir."
-                  />
+                  <NotebookPage />
                 </RoleGuard>
               }
             />

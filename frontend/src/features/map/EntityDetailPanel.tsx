@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookmarkPlus,
   Calendar,
@@ -382,6 +382,7 @@ export function EntityDetailPanel() {
   const hasSelection = selectedStateSlug !== null || selectedEventSlug !== null;
   const [sheetStage, setSheetStage] = useState<SheetStage>("closed");
   const [isSavingNotebook, setIsSavingNotebook] = useState(false);
+  const queryClient = useQueryClient();
   const dragStartYRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -444,6 +445,7 @@ export function EntityDetailPanel() {
           note_md: eventQuery.data.summary,
         });
       }
+      await queryClient.invalidateQueries({ queryKey: ["notebook"] });
       pushToast({
         title: "Deftere kaydedildi",
         description: "Kayıt çalışma defterinize eklendi.",
