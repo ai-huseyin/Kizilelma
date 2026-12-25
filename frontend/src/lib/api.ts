@@ -21,13 +21,46 @@ import type {
   QuizSessionCreatePayload,
   QuizSessionStartResponse,
   RegisterPayload,
+  RouteAdminResponse,
+  RouteCreatePayload,
+  RulerAdminResponse,
+  RulerCreatePayload,
   SearchResponse,
+  StateAdminResponse,
+  StateCreatePayload,
   StateDetailResponse,
+  StoryMapAdminResponse,
+  StoryMapCreatePayload,
   StoryMapDetailResponse,
   StoryMapListResponse,
+  StoryStepAdminResponse,
+  StoryStepCreatePayload,
+  TeacherAssignmentCreatePayload,
+  TeacherAssignmentListResponse,
+  TeacherAssignmentReportResponse,
+  TeacherAssignmentResponse,
+  TeacherQuestionCreatePayload,
+  TeacherQuestionListResponse,
+  TeacherQuestionResponse,
   TimelineMarkersResponse,
   UserPublic,
+  UserRole,
   UserUpdatePayload,
+  AdminPendingQuestionItem,
+  AdminPendingQuestionListResponse,
+  AdminQuestionReviewPayload,
+  AdminUserItem,
+  AdminUserListResponse,
+  AdminUserUpdatePayload,
+  AuditLogListResponse,
+  BorderImportPayload,
+  BorderImportResponse,
+  BorderValidatePayload,
+  BorderValidateResponse,
+  DeleteEntityResponse,
+  EventAdminResponse,
+  EventCreatePayload,
+  QuestionStatus,
 } from "../types/api";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "/api/v1";
@@ -487,6 +520,321 @@ export const quizzesApi = {
       method: "GET",
       signal,
     });
+  },
+};
+
+async function fetchAuthorizedBlob(path: string): Promise<{ blob: Blob; filename: string | null }> {
+  const execute = (token: string | null) =>
+    fetch(`${API_BASE_URL}${path}`, {
+      method: "GET",
+      headers: buildHeaders(undefined, token),
+      credentials: "include",
+    });
+
+  let response = await execute(useAuthStore.getState().accessToken);
+  if (response.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      response = await execute(refreshed);
+    }
+  }
+
+  if (!response.ok) {
+    const parsed = await parseJsonSafely(response);
+    throw new ApiError(
+      extractErrorMessage(parsed, "Dosya indirilirken bir hata oluştu."),
+      response.status,
+      parsed,
+    );
+  }
+
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="?([^"]+)"?/i.exec(disposition);
+  return {
+    blob: await response.blob(),
+    filename: match?.[1] ?? null,
+  };
+}
+
+export const teacherApi = {
+  async proposeQuestion(
+    payload: TeacherQuestionCreatePayload,
+  ): Promise<TeacherQuestionResponse> {
+    return apiRequest<TeacherQuestionResponse>("/teacher/questions", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async listQuestions(
+    status?: QuestionStatus,
+    signal?: AbortSignal,
+  ): Promise<TeacherQuestionListResponse> {
+    const params = new URLSearchParams();
+    if (status) {
+      params.set("status", status);
+    }
+    const qs = params.toString();
+    return apiRequest<TeacherQuestionListResponse>(`/teacher/questions${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async createAssignment(
+    payload: TeacherAssignmentCreatePayload,
+  ): Promise<TeacherAssignmentResponse> {
+    return apiRequest<TeacherAssignmentResponse>("/teacher/assignments", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async listAssignments(signal?: AbortSignal): Promise<TeacherAssignmentListResponse> {
+    return apiRequest<TeacherAssignmentListResponse>("/teacher/assignments", {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async getAssignmentReport(
+    assignmentId: string,
+    signal?: AbortSignal,
+  ): Promise<TeacherAssignmentReportResponse> {
+    return apiRequest<TeacherAssignmentReportResponse>(
+      `/teacher/assignments/${encodeURIComponent(assignmentId)}/report`,
+      { method: "GET", signal },
+    );
+  },
+
+  async exportAssignmentCsv(assignmentId: string): Promise<{ blob: Blob; filename: string }> {
+    const result = await fetchAuthorizedBlob(
+      `/teacher/assignments/${encodeURIComponent(assignmentId)}/export.csv`,
+    );
+    return {
+      blob: result.blob,
+      filename: result.filename ?? `odev-raporu-${assignmentId.slice(0, 8)}.csv`,
+    };
+  },
+};
+
+export interface AdminUsersQuery {
+  role?: UserRole;
+  is_active?: boolean;
+  search?: string;
+  page?: number;
+  page_size?: number;
+}
+
+export interface AdminAuditLogsQuery {
+  action?: string;
+  entity_type?: string;
+  actor_user_id?: string;
+  page?: number;
+  page_size?: number;
+}
+
+export const adminApi = {
+  async listPendingQuestions(
+    page = 1,
+    pageSize = 20,
+    signal?: AbortSignal,
+  ): Promise<AdminPendingQuestionListResponse> {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+    });
+    return apiRequest<AdminPendingQuestionListResponse>(
+      `/admin/questions/pending?${params.toString()}`,
+      { method: "GET", signal },
+    );
+  },
+
+  async reviewQuestion(
+    questionId: string,
+    payload: AdminQuestionReviewPayload,
+  ): Promise<AdminPendingQuestionItem> {
+    return apiRequest<AdminPendingQuestionItem>(
+      `/admin/questions/${encodeURIComponent(questionId)}/review`,
+      { method: "POST", body: payload },
+    );
+  },
+
+  async listUsers(
+    query: AdminUsersQuery = {},
+    signal?: AbortSignal,
+  ): Promise<AdminUserListResponse> {
+    const params = new URLSearchParams();
+    if (query.role) params.set("role", query.role);
+    if (query.is_active !== undefined) params.set("is_active", String(query.is_active));
+    if (query.search) params.set("search", query.search);
+    if (query.page) params.set("page", String(query.page));
+    if (query.page_size) params.set("page_size", String(query.page_size));
+    const qs = params.toString();
+    return apiRequest<AdminUserListResponse>(`/admin/users${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async updateUser(userId: string, payload: AdminUserUpdatePayload): Promise<AdminUserItem> {
+    return apiRequest<AdminUserItem>(`/admin/users/${encodeURIComponent(userId)}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async validateBorder(payload: BorderValidatePayload): Promise<BorderValidateResponse> {
+    return apiRequest<BorderValidateResponse>("/admin/borders/validate", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async importBorder(payload: BorderImportPayload): Promise<BorderImportResponse> {
+    return apiRequest<BorderImportResponse>("/admin/borders/import", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async listAuditLogs(
+    query: AdminAuditLogsQuery = {},
+    signal?: AbortSignal,
+  ): Promise<AuditLogListResponse> {
+    const params = new URLSearchParams();
+    if (query.action) params.set("action", query.action);
+    if (query.entity_type) params.set("entity_type", query.entity_type);
+    if (query.actor_user_id) params.set("actor_user_id", query.actor_user_id);
+    if (query.page) params.set("page", String(query.page));
+    if (query.page_size) params.set("page_size", String(query.page_size));
+    const qs = params.toString();
+    return apiRequest<AuditLogListResponse>(`/admin/audit-logs${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      signal,
+    });
+  },
+
+  async exportData(format: "json" | "geojson"): Promise<{ blob: Blob; filename: string }> {
+    const result = await fetchAuthorizedBlob(`/admin/export?format=${format}`);
+    return {
+      blob: result.blob,
+      filename: result.filename ?? `kronoharita-export.${format === "geojson" ? "geojson" : "json"}`,
+    };
+  },
+
+  async createState(payload: StateCreatePayload): Promise<StateAdminResponse> {
+    return apiRequest<StateAdminResponse>("/admin/states", { method: "POST", body: payload });
+  },
+
+  async updateState(
+    stateId: string,
+    payload: Partial<StateCreatePayload>,
+  ): Promise<StateAdminResponse> {
+    return apiRequest<StateAdminResponse>(`/admin/states/${encodeURIComponent(stateId)}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async deleteState(stateId: string): Promise<DeleteEntityResponse> {
+    return apiRequest<DeleteEntityResponse>(`/admin/states/${encodeURIComponent(stateId)}`, {
+      method: "DELETE",
+    });
+  },
+
+  async createRuler(payload: RulerCreatePayload): Promise<RulerAdminResponse> {
+    return apiRequest<RulerAdminResponse>("/admin/rulers", { method: "POST", body: payload });
+  },
+
+  async updateRuler(
+    rulerId: string,
+    payload: Partial<RulerCreatePayload>,
+  ): Promise<RulerAdminResponse> {
+    return apiRequest<RulerAdminResponse>(`/admin/rulers/${encodeURIComponent(rulerId)}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async deleteRuler(rulerId: string): Promise<DeleteEntityResponse> {
+    return apiRequest<DeleteEntityResponse>(`/admin/rulers/${encodeURIComponent(rulerId)}`, {
+      method: "DELETE",
+    });
+  },
+
+  async createEvent(payload: EventCreatePayload): Promise<EventAdminResponse> {
+    return apiRequest<EventAdminResponse>("/admin/events", { method: "POST", body: payload });
+  },
+
+  async updateEvent(
+    eventId: string,
+    payload: Partial<EventCreatePayload>,
+  ): Promise<EventAdminResponse> {
+    return apiRequest<EventAdminResponse>(`/admin/events/${encodeURIComponent(eventId)}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async deleteEvent(eventId: string): Promise<DeleteEntityResponse> {
+    return apiRequest<DeleteEntityResponse>(`/admin/events/${encodeURIComponent(eventId)}`, {
+      method: "DELETE",
+    });
+  },
+
+  async createRoute(payload: RouteCreatePayload): Promise<RouteAdminResponse> {
+    return apiRequest<RouteAdminResponse>("/admin/routes", { method: "POST", body: payload });
+  },
+
+  async updateRoute(
+    routeId: string,
+    payload: Partial<RouteCreatePayload>,
+  ): Promise<RouteAdminResponse> {
+    return apiRequest<RouteAdminResponse>(`/admin/routes/${encodeURIComponent(routeId)}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async deleteRoute(routeId: string): Promise<DeleteEntityResponse> {
+    return apiRequest<DeleteEntityResponse>(`/admin/routes/${encodeURIComponent(routeId)}`, {
+      method: "DELETE",
+    });
+  },
+
+  async createStoryMap(payload: StoryMapCreatePayload): Promise<StoryMapAdminResponse> {
+    return apiRequest<StoryMapAdminResponse>("/admin/story-maps", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async updateStoryMap(
+    storyMapId: string,
+    payload: Partial<StoryMapCreatePayload>,
+  ): Promise<StoryMapAdminResponse> {
+    return apiRequest<StoryMapAdminResponse>(
+      `/admin/story-maps/${encodeURIComponent(storyMapId)}`,
+      { method: "PATCH", body: payload },
+    );
+  },
+
+  async deleteStoryMap(storyMapId: string): Promise<DeleteEntityResponse> {
+    return apiRequest<DeleteEntityResponse>(
+      `/admin/story-maps/${encodeURIComponent(storyMapId)}`,
+      { method: "DELETE" },
+    );
+  },
+
+  async createStoryStep(
+    storyMapId: string,
+    payload: StoryStepCreatePayload,
+  ): Promise<StoryStepAdminResponse> {
+    return apiRequest<StoryStepAdminResponse>(
+      `/admin/story-maps/${encodeURIComponent(storyMapId)}/steps`,
+      { method: "POST", body: payload },
+    );
   },
 };
 

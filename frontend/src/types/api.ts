@@ -480,3 +480,393 @@ export interface QuizAnalyticsResponse {
   weak_centuries: CenturyMasteryItem[];
 }
 
+// ---------------------------------------------------------------------------
+// Faz 13: Teacher Studio & Admin GIS / Review / Entity / Audit Types
+// ---------------------------------------------------------------------------
+
+export type QuestionStatus = "pending" | "approved" | "rejected";
+export type ReviewDecision = "approved" | "rejected";
+export type HistoricalEventType =
+  | "battle"
+  | "treaty"
+  | "foundation"
+  | "reform"
+  | "discovery"
+  | "crisis";
+export type CauseEffectRelationType = "direct" | "structural" | "trigger" | "consequence";
+export type HistoricalRouteType = "trade" | "campaign" | "migration" | "maritime";
+
+export interface TeacherOptionCreatePayload {
+  option_text: string;
+  sort_order: number;
+  is_correct: boolean;
+  feedback_text?: string | null;
+  metadata_json?: Record<string, unknown> | null;
+}
+
+export interface TeacherQuestionCreatePayload {
+  prompt_text: string;
+  question_type: QuestionType;
+  year_from: number;
+  year_to: number;
+  state_id?: string | null;
+  event_id?: string | null;
+  target_lat?: number | null;
+  target_lng?: number | null;
+  tolerance_km?: number | null;
+  difficulty: QuestionDifficulty;
+  explanation?: string | null;
+  options: TeacherOptionCreatePayload[];
+}
+
+export interface TeacherOptionResponse {
+  id: string;
+  option_text: string;
+  sort_order: number;
+  is_correct: boolean;
+  feedback_text: string | null;
+}
+
+export interface TeacherQuestionResponse {
+  id: string;
+  prompt_text: string;
+  question_type: QuestionType;
+  year_from: number;
+  year_to: number;
+  state_id: string | null;
+  event_id: string | null;
+  difficulty: QuestionDifficulty;
+  explanation: string | null;
+  status: QuestionStatus;
+  review_note: string | null;
+  created_at: string;
+  options: TeacherOptionResponse[];
+}
+
+export interface TeacherQuestionListResponse {
+  total: number;
+  items: TeacherQuestionResponse[];
+}
+
+export interface TeacherAssignmentCreatePayload {
+  title: string;
+  filter_json?: Record<string, unknown> | null;
+  question_ids?: string[] | null;
+  expires_at?: string | null;
+}
+
+export interface TeacherAssignmentResponse {
+  id: string;
+  teacher_id: string;
+  title: string;
+  join_code: string;
+  filter_json: Record<string, unknown> | null;
+  question_ids: string[] | null;
+  expires_at: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface TeacherAssignmentListResponse {
+  total: number;
+  items: TeacherAssignmentResponse[];
+}
+
+export interface AssignmentStudentAttemptRow {
+  session_id: string;
+  student_name: string;
+  student_email: string | null;
+  total_questions: number;
+  correct_count: number;
+  score_percent: number;
+  duration_seconds: number | null;
+  completed_at: string | null;
+}
+
+export interface TeacherAssignmentReportResponse {
+  assignment_id: string;
+  title: string;
+  join_code: string;
+  is_active: boolean;
+  expires_at: string | null;
+  total_attempts: number;
+  completed_attempts: number;
+  average_score_percent: number;
+  average_duration_seconds: number | null;
+  attempts: AssignmentStudentAttemptRow[];
+}
+
+export interface AdminQuestionOptionItem {
+  id: string;
+  option_text: string;
+  sort_order: number;
+  is_correct: boolean;
+  feedback_text: string | null;
+  metadata_json: Record<string, unknown> | null;
+}
+
+export interface AdminPendingQuestionItem {
+  id: string;
+  prompt_text: string;
+  question_type: QuestionType;
+  year_from: number;
+  year_to: number;
+  state_id: string | null;
+  event_id: string | null;
+  difficulty: QuestionDifficulty;
+  explanation: string | null;
+  status: QuestionStatus;
+  review_note: string | null;
+  created_by: string;
+  approved_by: string | null;
+  created_at: string;
+  updated_at: string;
+  options: AdminQuestionOptionItem[];
+}
+
+export interface AdminPendingQuestionListResponse {
+  total: number;
+  page: number;
+  page_size: number;
+  items: AdminPendingQuestionItem[];
+}
+
+export interface AdminQuestionReviewPayload {
+  decision: ReviewDecision;
+  review_note?: string | null;
+}
+
+export interface AdminUserItem {
+  id: string;
+  full_name: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+  preferred_theme: "light" | "dark";
+  last_login_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminUserListResponse {
+  total: number;
+  page: number;
+  page_size: number;
+  items: AdminUserItem[];
+}
+
+export interface AdminUserUpdatePayload {
+  role?: UserRole;
+  is_active?: boolean;
+}
+
+export interface BorderValidatePayload {
+  geojson: Record<string, unknown>;
+  auto_fix: boolean;
+}
+
+export interface BorderValidateResponse {
+  is_valid: boolean;
+  original_is_valid: boolean;
+  was_fixed: boolean;
+  reason: string | null;
+  geometry_type: string;
+  feature_count: number;
+  area_km2: number;
+  bbox: number[] | null;
+  warnings: string[];
+  preview_geojson: Record<string, unknown> | null;
+}
+
+export interface BorderImportPayload {
+  state_id: string;
+  valid_from_year: number;
+  valid_to_year: number;
+  source_note?: string | null;
+  auto_fix: boolean;
+  geojson: Record<string, unknown>;
+}
+
+export interface BorderImportResponse {
+  id: string;
+  state_id: string;
+  valid_from_year: number;
+  valid_to_year: number;
+  area_km2: number;
+  source_note: string | null;
+  was_fixed: boolean;
+  warnings: string[];
+  created_at: string;
+}
+
+export interface AuditLogItem {
+  id: string;
+  actor_user_id: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  diff_json: Record<string, unknown> | null;
+  ip_hash: string | null;
+  created_at: string;
+}
+
+export interface AuditLogListResponse {
+  total: number;
+  page: number;
+  page_size: number;
+  items: AuditLogItem[];
+}
+
+export interface StateCreatePayload {
+  name: string;
+  slug: string;
+  short_summary: string;
+  full_description?: string | null;
+  capital_name?: string | null;
+  founding_year: number;
+  dissolution_year?: number | null;
+  color_hex: string;
+  region_tag: string;
+}
+
+export interface StateAdminResponse {
+  id: string;
+  name: string;
+  slug: string;
+  short_summary: string;
+  full_description: string | null;
+  capital_name: string | null;
+  founding_year: number;
+  dissolution_year: number | null;
+  color_hex: string;
+  region_tag: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RulerCreatePayload {
+  state_id: string;
+  name: string;
+  title?: string | null;
+  reign_start_year: number;
+  reign_end_year: number;
+  biography_summary?: string | null;
+  portrait_note?: string | null;
+}
+
+export interface RulerAdminResponse {
+  id: string;
+  state_id: string;
+  name: string;
+  title: string | null;
+  reign_start_year: number;
+  reign_end_year: number;
+  biography_summary: string | null;
+  portrait_note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventCreatePayload {
+  title: string;
+  slug: string;
+  event_year: number;
+  event_date_label?: string | null;
+  event_type: HistoricalEventType;
+  summary: string;
+  detail_md?: string | null;
+  latitude: number;
+  longitude: number;
+  importance_level: number;
+}
+
+export interface EventAdminResponse {
+  id: string;
+  title: string;
+  slug: string;
+  event_year: number;
+  event_date_label: string | null;
+  event_type: HistoricalEventType;
+  summary: string;
+  detail_md: string | null;
+  importance_level: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RouteCreatePayload {
+  name: string;
+  route_type: HistoricalRouteType;
+  valid_from_year: number;
+  valid_to_year: number;
+  state_id?: string | null;
+  summary?: string | null;
+  coordinates: number[][];
+  color_hex: string;
+}
+
+export interface RouteAdminResponse {
+  id: string;
+  name: string;
+  route_type: HistoricalRouteType;
+  valid_from_year: number;
+  valid_to_year: number;
+  state_id: string | null;
+  summary: string | null;
+  color_hex: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StoryMapCreatePayload {
+  title: string;
+  slug: string;
+  subtitle?: string | null;
+  era_label?: string | null;
+  estimated_minutes: number;
+  is_published: boolean;
+}
+
+export interface StoryMapAdminResponse {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string | null;
+  era_label: string | null;
+  estimated_minutes: number;
+  is_published: boolean;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StoryStepCreatePayload {
+  step_order: number;
+  target_year: number;
+  title: string;
+  narration_md: string;
+  focus_state_id?: string | null;
+  focus_event_id?: string | null;
+  camera_bbox_json?: Record<string, unknown> | null;
+}
+
+export interface StoryStepAdminResponse {
+  id: string;
+  story_map_id: string;
+  step_order: number;
+  target_year: number;
+  title: string;
+  narration_md: string;
+  focus_state_id: string | null;
+  focus_event_id: string | null;
+  camera_bbox_json: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DeleteEntityResponse {
+  deleted: boolean;
+  entity_type: string;
+  entity_id: string;
+}
+

@@ -14,7 +14,8 @@ const StoryMapsPage = lazy(() => import("./features/storymaps/StoryMapsPage"));
 const NotebookPage = lazy(() => import("./features/notebook/NotebookPage"));
 const QuizStudioPage = lazy(() => import("./features/quiz/QuizStudioPage"));
 const ProfilePage = lazy(() => import("./features/profile/ProfilePage"));
-const ModulePlaceholderPage = lazy(() => import("./pages/ModulePlaceholderPage"));
+const TeacherStudioPage = lazy(() => import("./features/teacher/TeacherStudioPage"));
+const AdminStudioPage = lazy(() => import("./features/admin/AdminStudioPage"));
 
 function PageFallback() {
   return (
@@ -57,11 +58,7 @@ export function AppRoutes() {
               path="/ogretmen"
               element={
                 <RoleGuard allowedRoles={["teacher", "admin"]}>
-                  <ModulePlaceholderPage
-                    sectionLabel="Öğretmen Atölyesi"
-                    title="Soru ve Sınıf Ödevi Yönetimi"
-                    description="Soru önerme, 6 haneli katılım kodu oluşturma ve sınıf analizi araçları burada yer alacaktır."
-                  />
+                  <TeacherStudioPage />
                 </RoleGuard>
               }
             />
@@ -69,11 +66,7 @@ export function AppRoutes() {
               path="/yonetim"
               element={
                 <RoleGuard allowedRoles={["admin"]}>
-                  <ModulePlaceholderPage
-                    sectionLabel="Yönetici GIS Stüdyosu"
-                    title="Onay Kuyruğu, GeoJSON Stüdyosu ve Denetim Kayıtları"
-                    description="Soru onay kuyruğu, PostGIS sınır doğrulama ve audit günlükleri burada yönetilecektir."
-                  />
+                  <AdminStudioPage />
                 </RoleGuard>
               }
             />
