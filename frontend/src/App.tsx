@@ -12,6 +12,8 @@ const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const CauseEffectPage = lazy(() => import("./features/cause-effect/CauseEffectPage"));
 const StoryMapsPage = lazy(() => import("./features/storymaps/StoryMapsPage"));
 const NotebookPage = lazy(() => import("./features/notebook/NotebookPage"));
+const QuizStudioPage = lazy(() => import("./features/quiz/QuizStudioPage"));
+const ProfilePage = lazy(() => import("./features/profile/ProfilePage"));
 const ModulePlaceholderPage = lazy(() => import("./pages/ModulePlaceholderPage"));
 
 function PageFallback() {
@@ -34,14 +36,13 @@ export function AppRoutes() {
             <Route path="/kayit" element={<RegisterPage />} />
             <Route path="/neden-sonuc" element={<CauseEffectPage />} />
             <Route path="/storymaps/*" element={<StoryMapsPage />} />
+            <Route path="/quiz" element={<QuizStudioPage />} />
             <Route
-              path="/quiz"
+              path="/profil"
               element={
-                <ModulePlaceholderPage
-                  sectionLabel="Değerlendirme"
-                  title="Dinamik Quiz Stüdyosu"
-                  description="4 farklı soru tipiyle adaptif tarih değerlendirme ekranı burada yer alacaktır."
-                />
+                <RoleGuard allowedRoles={["registered", "teacher", "admin"]}>
+                  <ProfilePage />
+                </RoleGuard>
               }
             />
             <Route

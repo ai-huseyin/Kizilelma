@@ -14,6 +14,7 @@ import {
   Search,
   ShieldCheck,
   Sun,
+  User as UserIcon,
 } from "lucide-react";
 import { authApi } from "../../lib/api";
 import { cn } from "../../lib/cn";
@@ -21,7 +22,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { useThemeStore } from "../../stores/themeStore";
 import { useToastStore } from "../../stores/toastStore";
 import { CommandSearchModal } from "../search/CommandSearchModal";
-import { Badge, ToastViewport } from "../ui";
+import { ToastViewport } from "../ui";
 
 interface AppShellProps {
   children: ReactNode;
@@ -218,9 +219,15 @@ export function AppShell({ children }: AppShellProps) {
 
             {user ? (
               <div className="flex items-center gap-2">
-                <Badge variant="brass" className="hidden lg:inline-flex">
-                  {user.full_name}
-                </Badge>
+                <Link
+                  to="/profil"
+                  aria-label="Profilim ve çalışma özeti"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-archival border border-hairline bg-surface/70 px-2.5 text-xs font-medium text-ink-primary transition-colors duration-fast hover:border-accent-brass/50 hover:bg-surface"
+                >
+                  <UserIcon className="h-3.5 w-3.5 text-accent-brass" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="hidden lg:inline">{user.full_name}</span>
+                  <span className="lg:hidden">Profil</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}

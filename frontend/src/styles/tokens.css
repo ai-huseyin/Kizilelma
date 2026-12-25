@@ -197,3 +197,28 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background-color: #fbf9f4 !important;
+    color: #1c1917 !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}
+

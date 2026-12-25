@@ -367,3 +367,116 @@ export interface StoryMapDetailResponse {
   estimated_minutes: number;
   steps: StoryStepResponse[];
 }
+
+export type QuestionType = "mcq" | "map_click" | "chronology" | "cause_effect_match";
+export type QuestionDifficulty = "easy" | "medium" | "hard";
+export type QuizMode = "standard" | "weak_areas" | "retry_wrong";
+export type MasteryLevel = "weak" | "developing" | "mastered";
+
+export interface QuizSessionCreatePayload {
+  year_from?: number | null;
+  year_to?: number | null;
+  state_id?: string | null;
+  difficulty?: QuestionDifficulty | null;
+  question_types?: QuestionType[] | null;
+  count?: number;
+  mode?: QuizMode;
+  join_code?: string | null;
+}
+
+export interface QuizOptionPublic {
+  id: string;
+  option_text: string;
+  pair_role: string | null;
+}
+
+export interface QuizQuestionPublic {
+  id: string;
+  prompt_text: string;
+  question_type: QuestionType;
+  year_from: number;
+  year_to: number;
+  state_id: string | null;
+  event_id: string | null;
+  difficulty: QuestionDifficulty;
+  options: QuizOptionPublic[];
+}
+
+export interface QuizSessionStartResponse {
+  session_id: string;
+  mode: QuizMode;
+  assignment_id: string | null;
+  assignment_title: string | null;
+  total_questions: number;
+  questions: QuizQuestionPublic[];
+  created_at: string;
+}
+
+export interface CauseEffectPairInput {
+  cause_option_id: string;
+  effect_option_id: string;
+}
+
+export interface QuizAnswerSubmitPayload {
+  question_id: string;
+  selected_option_id?: string | null;
+  clicked_lat?: number | null;
+  clicked_lng?: number | null;
+  ordered_option_ids?: string[] | null;
+  matched_pairs?: CauseEffectPairInput[] | null;
+  response_time_ms?: number | null;
+}
+
+export interface FocusCoords {
+  lat: number;
+  lng: number;
+}
+
+export interface QuizAnswerFeedbackResponse {
+  answer_id: string;
+  session_id: string;
+  question_id: string;
+  question_type: QuestionType;
+  is_correct: boolean;
+  explanation: string | null;
+  option_feedback: string | null;
+  distance_km: number | null;
+  tolerance_km: number | null;
+  focus_coords: FocusCoords | null;
+  focus_year: number;
+  state_id: string | null;
+  event_id: string | null;
+  correct_option_ids: string[];
+}
+
+export interface QuizSessionCompleteResponse {
+  session_id: string;
+  total_questions: number;
+  answered_count: number;
+  correct_count: number;
+  score_percent: number;
+  duration_seconds: number;
+  completed_at: string;
+}
+
+export interface CenturyMasteryItem {
+  century_label: string;
+  year_from: number;
+  year_to: number;
+  total_answered: number;
+  correct_count: number;
+  accuracy_percent: number;
+  mastery_level: MasteryLevel;
+}
+
+export interface QuizAnalyticsResponse {
+  total_sessions: number;
+  completed_sessions: number;
+  total_answered: number;
+  total_correct: number;
+  overall_accuracy_percent: number;
+  retry_wrong_count: number;
+  centuries: CenturyMasteryItem[];
+  weak_centuries: CenturyMasteryItem[];
+}
+

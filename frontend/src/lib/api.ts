@@ -14,6 +14,12 @@ import type {
   NotebookListResponse,
   NotebookTargetType,
   NotebookUpdatePayload,
+  QuizAnalyticsResponse,
+  QuizAnswerFeedbackResponse,
+  QuizAnswerSubmitPayload,
+  QuizSessionCompleteResponse,
+  QuizSessionCreatePayload,
+  QuizSessionStartResponse,
   RegisterPayload,
   SearchResponse,
   StateDetailResponse,
@@ -445,3 +451,42 @@ export const notebookApi = {
     });
   },
 };
+
+export const quizzesApi = {
+  async startSession(payload: QuizSessionCreatePayload): Promise<QuizSessionStartResponse> {
+    return apiRequest<QuizSessionStartResponse>("/quizzes/sessions", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async submitAnswer(
+    sessionId: string,
+    payload: QuizAnswerSubmitPayload,
+  ): Promise<QuizAnswerFeedbackResponse> {
+    return apiRequest<QuizAnswerFeedbackResponse>(
+      `/quizzes/sessions/${encodeURIComponent(sessionId)}/answer`,
+      {
+        method: "POST",
+        body: payload,
+      },
+    );
+  },
+
+  async completeSession(sessionId: string): Promise<QuizSessionCompleteResponse> {
+    return apiRequest<QuizSessionCompleteResponse>(
+      `/quizzes/sessions/${encodeURIComponent(sessionId)}/complete`,
+      {
+        method: "POST",
+      },
+    );
+  },
+
+  async getMyAnalytics(signal?: AbortSignal): Promise<QuizAnalyticsResponse> {
+    return apiRequest<QuizAnalyticsResponse>("/quizzes/analytics/me", {
+      method: "GET",
+      signal,
+    });
+  },
+};
+
