@@ -13,12 +13,10 @@ import type {
 } from "../../types/api";
 import { resolveEventColor, resolveRouteStyle, resolveStateColor } from "./palette";
 
+import { FALLBACK_PARCHMENT_TILE_URL, OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from "./tileLayer";
+
 const INITIAL_CENTER: L.LatLngExpression = [39.5, 32.5];
 const INITIAL_ZOOM = 5;
-const ARCHIVAL_TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png";
-const ARCHIVAL_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 interface AtlasMapProps {
   snapshot: MapGeoJSONFeatureCollection | null;
@@ -117,10 +115,11 @@ export function AtlasMap({
     labelsPane.style.zIndex = "430";
     labelsPane.style.pointerEvents = "none";
 
-    L.tileLayer(ARCHIVAL_TILE_URL, {
-      attribution: ARCHIVAL_TILE_ATTRIBUTION,
-      subdomains: "abcd",
-      maxZoom: 18,
+    L.tileLayer(OSM_TILE_URL, {
+      attribution: OSM_TILE_ATTRIBUTION,
+      subdomains: "abc",
+      maxZoom: 19,
+      errorTileUrl: FALLBACK_PARCHMENT_TILE_URL,
     }).addTo(map);
 
     L.control

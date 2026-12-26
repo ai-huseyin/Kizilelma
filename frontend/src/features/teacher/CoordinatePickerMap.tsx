@@ -3,12 +3,10 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Crosshair } from "lucide-react";
 
+import { FALLBACK_PARCHMENT_TILE_URL, OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from "../map/tileLayer";
+
 const INITIAL_CENTER: L.LatLngExpression = [39.0, 35.0];
 const INITIAL_ZOOM = 5;
-const ARCHIVAL_TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png";
-const ARCHIVAL_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 interface CoordinatePickerMapProps {
   lat: number | null;
@@ -43,10 +41,11 @@ export function CoordinatePickerMap({
       worldCopyJump: true,
     });
 
-    L.tileLayer(ARCHIVAL_TILE_URL, {
-      attribution: ARCHIVAL_TILE_ATTRIBUTION,
-      subdomains: "abcd",
-      maxZoom: 18,
+    L.tileLayer(OSM_TILE_URL, {
+      attribution: OSM_TILE_ATTRIBUTION,
+      subdomains: "abc",
+      maxZoom: 19,
+      errorTileUrl: FALLBACK_PARCHMENT_TILE_URL,
     }).addTo(map);
 
     const layerGroup = L.layerGroup().addTo(map);

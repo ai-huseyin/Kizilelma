@@ -16,13 +16,11 @@ import { ApiError, adminApi } from "../../lib/api";
 import { useToastStore } from "../../stores/toastStore";
 import type { BorderValidateResponse } from "../../types/api";
 
+import { FALLBACK_PARCHMENT_TILE_URL, OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from "../map/tileLayer";
+
 const MAX_GEOJSON_BYTES = 5 * 1024 * 1024; // 5 MB
 const INITIAL_CENTER: L.LatLngExpression = [39.0, 35.0];
 const INITIAL_ZOOM = 4;
-const ARCHIVAL_TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png";
-const ARCHIVAL_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 export function GeoJsonStudioTab() {
   const pushToast = useToastStore((s) => s.pushToast);
@@ -59,10 +57,11 @@ export function GeoJsonStudioTab() {
       worldCopyJump: true,
     });
 
-    L.tileLayer(ARCHIVAL_TILE_URL, {
-      attribution: ARCHIVAL_TILE_ATTRIBUTION,
-      subdomains: "abcd",
-      maxZoom: 18,
+    L.tileLayer(OSM_TILE_URL, {
+      attribution: OSM_TILE_ATTRIBUTION,
+      subdomains: "abc",
+      maxZoom: 19,
+      errorTileUrl: FALLBACK_PARCHMENT_TILE_URL,
     }).addTo(map);
 
     const previewLayer = L.layerGroup().addTo(map);

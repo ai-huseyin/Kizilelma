@@ -1,6 +1,7 @@
 import { authStorage } from "../platform/authStorage";
 import { useAuthStore } from "../stores/authStore";
 import { useThemeStore } from "../stores/themeStore";
+import { resolveLocalFallback } from "./localFallbackData";
 import type {
   AuthTokenResponse,
   CauseEffectChainResponse,
@@ -209,7 +210,20 @@ export async function apiRequest<T>(
   };
 
   const initialToken = useAuthStore.getState().accessToken;
-  let response = await execute(initialToken);
+  const methodName = rest.method ?? "GET";
+  let response: Response;
+  try {
+    response = await execute(initialToken);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    const fallbackData = resolveLocalFallback(path, methodName, body);
+    if (fallbackData !== undefined) {
+      return fallbackData as T;
+    }
+    throw err;
+  }
 
   const isAuthEndpoint =
     path.startsWith("/auth/login") ||
@@ -230,6 +244,14 @@ export async function apiRequest<T>(
   const parsed = await parseJsonSafely(response);
 
   if (!response.ok) {
+    const isBackendUnavailable =
+      response.status >= 500 || (response.status === 404 && parsed === null);
+    if (isBackendUnavailable) {
+      const fallbackData = resolveLocalFallback(path, methodName, body);
+      if (fallbackData !== undefined) {
+        return fallbackData as T;
+      }
+    }
     const fallbackMessage =
       response.status === 401
         ? "Oturumunuzun süresi dolmuş. Lütfen tekrar giriş yapın."
