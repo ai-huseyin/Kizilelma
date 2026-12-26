@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mapApi } from "../../lib/api";
+import { getOfflineSnapshot } from "../../lib/offlineAtlas";
 import { CRITICAL_TIMELINE_YEARS } from "../../stores/mapStore";
 import type { MapGeoJSONFeatureCollection } from "../../types/api";
 
@@ -149,11 +150,22 @@ export function useMapSnapshot({
           setSnapshot(data);
           setError(null);
         })
-        .catch((err: unknown) => {
+        .catch(async (err: unknown) => {
           if (err instanceof DOMException && err.name === "AbortError") {
             return;
           }
           if (controller.signal.aborted) return;
+
+          const offlineData = await getOfflineSnapshot(year, zoom, includeRoutes);
+          if (controller.signal.aborted) return;
+          if (offlineData) {
+            setCachedSnapshot(year, zoom, includeRoutes, offlineData);
+            setSnapshot(offlineData);
+            setFromCache(true);
+            setError(null);
+            return;
+          }
+
           setError("Harita verileri yüklenirken bir sorun oluştu.");
         })
         .finally(() => {

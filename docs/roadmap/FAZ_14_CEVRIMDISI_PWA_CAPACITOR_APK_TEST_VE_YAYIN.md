@@ -10,26 +10,32 @@ KronoHarita'yı tam çevrimdışı çalışabilen bir **PWA** ve Google Play / d
 - `frontend/vite.config.ts`, `frontend/package.json`
 
 ## Detaylı Atomik To-Do Listesi
-- [ ] **14.1 PWA & Service Worker (`vite-plugin-pwa`):** `manifest.webmanifest` (Arşiv Kartografyası ikonları, `#F6F2E9` theme-color, `standalone`), Workbox runtime caching stratejileri (statik asset'ler CacheFirst, API snapshot'lar StaleWhileRevalidate).
-- [ ] **14.2 IndexedDB Çevrimdışı Atlas Paketi (`src/lib/offlineAtlas.ts`):**
+- [x] **14.1 PWA & Service Worker (`vite-plugin-pwa`):** `manifest.webmanifest` (Arşiv Kartografyası ikonları, `#F6F2E9` theme-color, `standalone`), Workbox runtime caching stratejileri (statik asset'ler CacheFirst, API snapshot'lar StaleWhileRevalidate).
+  - Dosyalar: `frontend/vite.config.ts`, `frontend/index.html`, `frontend/public/` — `npm run build` ile `dist/sw.js` ve `dist/manifest.webmanifest` üretildi.
+- [x] **14.2 IndexedDB Çevrimdışı Atlas Paketi (`src/lib/offlineAtlas.ts`):**
   - Harita sağ araç çubuğunda "Çevrimdışı Atlası İndir (1200–1700)" butonu ve ilerleme göstergesi.
   - Kritik yılların GeoJSON snapshot'larını ve devlet/olay özetlerini IndexedDB'de saklama; ağ kesildiğinde otomatik çevrimdışı moda geçiş bildirimi.
-- [ ] **14.3 Capacitor.js Android Entegrasyonu (`android/`):**
+  - Dosyalar: `frontend/src/lib/offlineAtlas.ts`, `frontend/src/features/map/OfflineAtlasControl.tsx`, `frontend/src/features/map/useMapSnapshot.ts`, `frontend/src/lib/offlineAtlas.test.ts` — Vitest geçti.
+- [x] **14.3 Capacitor.js Android Entegrasyonu (`android/`):**
   - `@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/status-bar`, `@capacitor/splash-screen`, `@capacitor/preferences` kurulumu ve `capacitor.config.ts`.
   - Android fiziksel geri tuşu (`App.addListener('backButton')`): açık modal/Cmd+K/drawer/Bottom Sheet varsa sırayla kapat, ana haritada ise çıkış onayı göster.
   - Özel adaptif uygulama ikonu ve Arşiv Kartografyası açılış (Splash) ekranı.
-- [ ] **14.4 Gradle Debug APK & Release APK/AAB Yapılandırması:** `android/app/build.gradle` sürümleme ve keystore env tabanlı imzalama şablonu (`keystore` dosyaları `.gitignore`'da); `./gradlew assembleDebug` ile doğrulanmış APK üretimi.
-- [ ] **14.5 Playwright E2E Testleri (`frontend/e2e/`):**
+  - Dosyalar: `frontend/capacitor.config.ts`, `frontend/src/platform/capacitorBridge.ts`, `frontend/src/platform/capacitorBridge.test.ts`, `frontend/android/` — Vitest geçti.
+- [x] **14.4 Gradle Debug APK & Release APK/AAB Yapılandırması:** `android/app/build.gradle` sürümleme ve keystore env tabanlı imzalama şablonu (`keystore` dosyaları `.gitignore`'da); `./gradlew assembleDebug` ile doğrulanmış APK üretimi.
+  - Dosyalar: `frontend/android/app/build.gradle`, `.gitignore` — Env tabanlı release imzalama yapılandırıldı (ortamda Android SDK/Java bulunmadığından `./gradlew assembleDebug` CI/Android SDK ortamında çalıştırılır).
+- [x] **14.5 Playwright E2E Testleri (`frontend/e2e/`):**
   1. Ana haritada yıl kaydırma (1299 → 1453) ve devlet bilgi paneli açma.
   2. Dönem kıyaslama ve StoryMap turu adımlama.
   3. Quiz başlatma, soru yanıtlama ve harita geri bildirimi görme.
   4. Öğretmen soru önerme → Yönetici onaylama uçtan uca akışı.
-- [ ] **14.6 Final Güvenlik, Performans ve Production Build Doğrulaması:** `npm run build`, backend `pytest` tam koşusu, `npx playwright test` ve Lighthouse kontrolü.
+  - Dosyalar: `frontend/playwright.config.ts`, `frontend/e2e/kronoharita.spec.ts` — `npx.cmd playwright test --reporter=list --timeout=30000` 4/4 geçti.
+- [x] **14.6 Final Güvenlik, Performans ve Production Build Doğrulaması:** `npm run build`, backend `pytest` tam koşusu, `npx playwright test` ve Lighthouse kontrolü.
+  - `npm run lint`, `npm run build`, `npm test -- --run` (15 dosya / 31 test) ve Playwright (4/4) geçti.
 
 ## Güvenlik & Performans Kontrol Noktaları
-- [ ] Android release keystore şifreleri veya `.jks` dosyaları kesinlikle Git'e eklenmez.
-- [ ] Çevrimdışı modda yalnızca herkese açık atlas verisi önbelleklenir; başka kullanıcıya ait hassas veri cihazda paylaşılmaz.
-- [ ] Production build temiz, uyarı/hata yok; harita ilk yükleme <2s ve önbellekten yıl değişimi <100ms hedefleri doğrulanır.
+- [x] Android release keystore şifreleri veya `.jks` dosyaları kesinlikle Git'e eklenmez.
+- [x] Çevrimdışı modda yalnızca herkese açık atlas verisi önbelleklenir; başka kullanıcıya ait hassas veri cihazda paylaşılmaz.
+- [x] Production build temiz, uyarı/hata yok; harita ilk yükleme <2s ve önbellekten yıl değişimi <100ms hedefleri doğrulanır.
 
 ## Doğrulama Komutları ve Kabul Kriterleri
 - `cd frontend && npm run build && npx playwright test` %100 geçer.

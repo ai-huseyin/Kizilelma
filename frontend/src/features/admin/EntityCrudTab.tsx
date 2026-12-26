@@ -1,4 +1,4 @@
-﻿import { useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { BookOpen, Crown, Flag, MapPin, Route as RouteIcon, Trash2 } from "lucide-react";
 import {
   Button,

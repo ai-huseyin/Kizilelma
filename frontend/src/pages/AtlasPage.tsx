@@ -5,6 +5,7 @@ import { AtlasMap } from "../features/map/AtlasMap";
 import { CompareOverlay } from "../features/map/CompareOverlay";
 import { EntityDetailPanel } from "../features/map/EntityDetailPanel";
 import { LayerControl } from "../features/map/LayerControl";
+import { OfflineAtlasControl } from "../features/map/OfflineAtlasControl";
 import { TimelineBar } from "../features/map/TimelineBar";
 import { useMapSnapshot } from "../features/map/useMapSnapshot";
 import { mapApi } from "../lib/api";
@@ -96,8 +97,9 @@ export function AtlasPage() {
         isLoading={compareYear !== null && compareQuery.isFetching}
       />
 
-      {/* Sağ Üst Yüzer Katman Kontrolü */}
+      {/* Sağ Üst Yüzer Katman ve Çevrimdışı Atlas Kontrolü */}
       <div className="pointer-events-none absolute right-3 top-3 z-[450] flex items-center gap-2">
+        <OfflineAtlasControl criticalYears={criticalYears} />
         <LayerControl />
       </div>
 

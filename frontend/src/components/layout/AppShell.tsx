@@ -18,6 +18,11 @@ import {
 } from "lucide-react";
 import { authApi } from "../../lib/api";
 import { cn } from "../../lib/cn";
+import {
+  initCapacitorBridge,
+  registerBackOverlayHandler,
+  syncNativeThemeChrome,
+} from "../../platform/capacitorBridge";
 import { useAuthStore } from "../../stores/authStore";
 import { useThemeStore } from "../../stores/themeStore";
 import { useToastStore } from "../../stores/toastStore";
@@ -92,6 +97,58 @@ export function AppShell({ children }: AppShellProps) {
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, []);
+
+  // Network status notifications for offline PWA mode
+  useEffect(() => {
+    const handleOffline = () => {
+      pushToast({
+        title: "Çevrimdışı moda geçildi",
+        description: "İndirilmiş atlas verileriyle görüntülemeye devam edebilirsiniz.",
+        tone: "info",
+      });
+    };
+    const handleOnline = () => {
+      pushToast({
+        title: "Bağlantı yeniden kuruldu",
+        description: "Canlı sunucu verileriyle senkronizasyon aktif.",
+        tone: "success",
+      });
+    };
+
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+    return () => {
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+    };
+  }, [pushToast]);
+
+  // Capacitor Android back-stack, SplashScreen & StatusBar integration
+  useEffect(() => {
+    return initCapacitorBridge({
+      getCurrentPath: () => window.location.pathname,
+      navigateBack: () => navigate(-1),
+      onExitPrompt: () => {
+        pushToast({
+          title: "Çıkmak için tekrar dokunun",
+          description: "Uygulamayı kapatmak için geri tuşuna tekrar basın.",
+          tone: "info",
+        });
+      },
+    });
+  }, [navigate, pushToast]);
+
+  useEffect(() => {
+    void syncNativeThemeChrome(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    return registerBackOverlayHandler(() => {
+      setIsSearchOpen(false);
+      return true;
+    });
+  }, [isSearchOpen]);
 
   const handleLogout = async () => {
     await authApi.logout();

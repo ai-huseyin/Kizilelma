@@ -17,6 +17,7 @@ import { Badge, Button, Skeleton } from "../../components/ui";
 import { mapApi, notebookApi } from "../../lib/api";
 import { cn } from "../../lib/cn";
 import { renderSafeMarkdown } from "../../lib/sanitize";
+import { registerBackOverlayHandler } from "../../platform/capacitorBridge";
 import { useAuthStore } from "../../stores/authStore";
 import { useMapStore } from "../../stores/mapStore";
 import { useToastStore } from "../../stores/toastStore";
@@ -392,6 +393,15 @@ export function EntityDetailPanel() {
       setSheetStage("closed");
     }
   }, [hasSelection, selectedEventSlug, selectedStateSlug]);
+
+  useEffect(() => {
+    if (!hasSelection || sheetStage === "closed") return;
+    return registerBackOverlayHandler(() => {
+      setSheetStage("closed");
+      clearSelection();
+      return true;
+    });
+  }, [clearSelection, hasSelection, sheetStage]);
 
   const stateQuery = useQuery({
     queryKey: ["state-detail", selectedStateSlug, year],

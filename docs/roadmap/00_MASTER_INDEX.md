@@ -99,7 +99,7 @@ Tüm tablolarda `created_at` (`TIMESTAMPTZ DEFAULT now()`) ve uygun olanlarda `u
 - [x] **Faz 11:** [FAZ_11_NEDEN_SONUC_MATRISI_STORYMAPS_VE_DEFTER_UI.md](FAZ_11_NEDEN_SONUC_MATRISI_STORYMAPS_VE_DEFTER_UI.md) — Neden-sonuç matrisi, StoryMaps oynatıcı, çalışma defteri UI
 - [x] **Faz 12:** [FAZ_12_DINAMIK_QUIZ_HARITA_GERI_BILDIRIM_VE_PROFIL_UI.md](FAZ_12_DINAMIK_QUIZ_HARITA_GERI_BILDIRIM_VE_PROFIL_UI.md) — 4 tipli quiz stüdyosu, harita geri bildirimi, profil & PDF özet
 - [x] **Faz 13:** [FAZ_13_OGRETMEN_ATOLYESI_VE_YONETICI_GIS_PANELLERI_UI.md](FAZ_13_OGRETMEN_ATOLYESI_VE_YONETICI_GIS_PANELLERI_UI.md) — Öğretmen soru/ödev atölyesi, Yönetici GIS/onay/audit UI
-- [ ] **Faz 14:** [FAZ_14_CEVRIMDISI_PWA_CAPACITOR_APK_TEST_VE_YAYIN.md](FAZ_14_CEVRIMDISI_PWA_CAPACITOR_APK_TEST_VE_YAYIN.md) — PWA Service Worker, IndexedDB, Capacitor Android APK/AAB, E2E
+- [x] **Faz 14:** [FAZ_14_CEVRIMDISI_PWA_CAPACITOR_APK_TEST_VE_YAYIN.md](FAZ_14_CEVRIMDISI_PWA_CAPACITOR_APK_TEST_VE_YAYIN.md) — PWA Service Worker, IndexedDB, Capacitor Android APK/AAB, E2E
 
 ---
 
